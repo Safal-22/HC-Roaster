@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HC Operations – Shift & On-Call Portal | Allianz</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --az-blue:#003781;--az-blue-mid:#0057A8;--az-blue-light:#E8EEF7;--az-blue-xlight:#F2F6FC;
+  --az-teal:#007A8A;--az-teal-light:#E0F3F5;--az-white:#fff;--az-bg:#F0F3F8;
+  --az-card:#fff;--az-border:#D0D7E3;--az-border-light:#E8ECF2;
+  --az-text:#1A1D23;--az-muted:#6B7380;--az-danger:#C0392B;--az-danger-light:#FEECEC;
+  --az-success:#1A7A4A;--az-success-light:#E8F5EE;--az-warn:#FFF8E1;--az-warn-border:#FFD54F;
+  --radius:8px;--radius-lg:12px;
+  --shadow-sm:0 1px 3px rgba(0,55,129,.08);--shadow-md:0 4px 12px rgba(0,55,129,.12);
+  --shadow-lg:0 8px 24px rgba(0,55,129,.16);--t:.18s ease;
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--az-bg);color:var(--az-text);font-size:14px;line-height:1.5}
+
+/* ── Top bar ── */
+.topbar{background:var(--az-blue);color:#fff;padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.22);position:sticky;top:0;z-index:300}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-logo{width:34px;height:34px;flex-shrink:0}
+.topbar-name{font-size:17px;font-weight:700;letter-spacing:.02em}
+.topbar-div{width:1px;height:20px;background:rgba(255,255,255,.3);margin:0 12px}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,.72)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-badge{font-size:11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:3px 12px;color:rgba(255,255,255,.82);letter-spacing:.05em;text-transform:uppercase}
+#clock-badge{font-size:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;color:#fff;font-weight:600;letter-spacing:.03em;min-width:130px;text-align:center}
+
+/* ── App shell ── */
+.app{max-width:1280px;margin:0 auto;padding:24px 20px 80px}
+
+/* ── Today Hero ── */
+.hero{background:var(--az-blue);border-radius:var(--radius-lg);padding:22px 28px;margin-bottom:24px;box-shadow:var(--shadow-lg);display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.hero-date{flex:0 0 auto}
+.hero-day-num{font-size:56px;font-weight:800;color:#fff;line-height:1}
+.hero-day-label{font-size:13px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.hero-divider{width:1px;background:rgba(255,255,255,.2);align-self:stretch;flex:0 0 1px}
+.hero-oncall{flex:1;min-width:240px}
+.hero-oncall-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.6);margin-bottom:12px;font-weight:700}
+.oncall-chips{display:flex;flex-wrap:wrap;gap:8px}
+.oncall-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:7px 14px;color:#fff;font-size:13px;font-weight:600}
+.oncall-chip .chip-team{font-size:10px;color:rgba(255,255,255,.6);display:block;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1px}
+.oncall-chip.primary-chip{background:rgba(255,220,0,.15);border-color:rgba(255,220,0,.4)}
+
+/* ── Stats bar ── */
+.stats-bar{display:flex;flex-wrap:wrap;gap:0;background:var(--az-white);border:1px solid var(--az-border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:24px}
+.stat{display:flex;flex-direction:column;padding:16px 22px;flex:1;min-width:110px;border-right:1px solid var(--az-border)}
+.stat:last-child{border-right:none}
+.stat-val{font-size:26px;font-weight:700;color:var(--az-blue)}
+.stat-lbl{font-size:10px;color:var(--az-muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+
+/* ── Section tabs ── */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:20px;border-bottom:2px solid var(--az-border);padding-bottom:0}
+.tab-btn{padding:9px 18px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--az-muted);border-radius:6px 6px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color var(--t),border-color var(--t),background var(--t)}
+.tab-btn:hover{background:var(--az-blue-xlight);color:var(--az-blue)}
+.tab-btn.active{color:var(--az-blue);border-bottom-color:var(--az-blue);background:var(--az-blue-xlight)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── Cards ── */
+.card{background:var(--az-card);border:1px solid var(--az-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:20px}
+.card-head{padding:11px 18px;border-bottom:1px solid var(--az-border);display:flex;align-items:center;justify-content:space-between;background:#FAFBFD}
+.card-head h2{font-size:12px;font-weight:700;color:var(--az-blue);text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:7px}
+.card-body{padding:18px}
+
+/* ── Team grid ── */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.team-card{background:var(--az-white);border:1px solid var(--az-border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow var(--t)}
+.team-card:hover{box-shadow:var(--shadow-md)}
+.team-card-head{padding:10px 14px;display:flex;align-items:center;gap:10px}
+.team-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.team-name{font-weight:700;font-size:13px;color:var(--az-blue)}
+.team-sub{font-size:11px;color:var(--az-muted)}
+.team-card-body{padding:10px 14px 14px}
+.team-oncall-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.team-oncall-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--az-muted);width:70px;flex-shrink:0}
+.team-oncall-name{font-size:13px;font-weight:600;color:var(--az-text)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.badge-primary{background:#FFF3CD;color:#856404;border:1px solid #FFD54F}
+.badge-secondary{background:#E8EEF7;color:var(--az-blue);border:1px solid var(--az-border)}
+.badge-oncall{background:var(--az-teal-light);color:var(--az-teal);border:1px solid #B2DFE5}
+
+/* ── Roster table ── */
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:#F7F9FC;border-radius:6px;border:1px solid var(--az-border);margin-bottom:14px}
+.filter-bar label{font-size:11px;font-weight:700;color:var(--az-muted);text-transform:uppercase;letter-spacing:.05em}
+.filter-bar select,.filter-bar input{border:1.5px solid var(--az-border);border-radius:5px;padding:5px 9px;font-size:13px;outline:none;background:#fff;transition:border-color var(--t)}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--az-blue-mid)}
+.table-wrap{overflow-x:auto;border-radius:6px;border:1px solid var(--az-border)}
+.roster-table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+.roster-table th{background:var(--az-blue);color:rgba(255,255,255,.9);padding:8px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;position:sticky;top:0;z-index:10}
+.roster-table td{padding:6px 10px;border-bottom:1px solid var(--az-border-light);white-space:nowrap}
+.roster-table tr:hover td{background:var(--az-blue-xlight)}
+.roster-table tr.weekend td{background:#FAFAFA;color:var(--az-muted)}
+.roster-table tr.today-row td{background:#FFF8E1 !important;font-weight:700}
+.roster-table tr.today-row td:first-child{border-left:3px solid #FFD54F}
+.shift-cell{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.03em}
+.s1{background:#DBEAFE;color:#1D4ED8}
+.s2{background:#DCF9EC;color:#14532D}
+.s3{background:#FEF3C7;color:#92400E}
+.s4{background:#EDE9FE;color:#4C1D95}
+.sl{background:#FCE7F3;color:#831843}
+.sh{background:#E0E7FF;color:#3730A3}
+.on-call-cell{background:var(--az-teal-light);color:var(--az-teal);font-weight:700;border-radius:4px;padding:2px 7px;font-size:11px}
+.leave-cell{background:#FEE2E2;color:#991B1B;border-radius:4px;padding:2px 6px;font-size:11px;font-weight:600}
+.holiday-cell{background:#F3F4F6;color:var(--az-muted);border-radius:4px;padding:2px 6px;font-size:11px;font-weight:600}
+.weekend-off{color:#C0C8D8;font-size:11px}
+
+/* ── Contact cards ── */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.contact-card{background:var(--az-white);border:1px solid var(--az-border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)}
+.contact-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0}
+.contact-info .contact-name{font-weight:700;font-size:13px;color:var(--az-text)}
+.contact-info .contact-team{font-size:11px;color:var(--az-muted);margin:1px 0}
+.contact-info .contact-phone{font-size:12px;color:var(--az-blue-mid);font-weight:600;display:flex;align-items:center;gap:4px}
+
+/* ── Shift legend ── */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--az-text)}
+
+/* ── Search ── */
+.search-box{position:relative;flex:1;max-width:280px}
+.search-box input{width:100%;padding:6px 10px 6px 32px;border:1.5px solid var(--az-border);border-radius:5px;font-size:13px;outline:none}
+.search-box input:focus{border-color:var(--az-blue-mid)}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--az-muted);pointer-events:none}
+
+/* ── Quick info ── */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.info-card{background:var(--az-white);border:1px solid var(--az-border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)}
+.info-card h3{font-size:12px;font-weight:700;color:var(--az-blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--az-border-light);font-size:12px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--az-muted);font-weight:600}
+.info-val{color:var(--az-text);font-weight:700}
+
+/* ── Misc ── */
+.section-title{font-size:14px;font-weight:700;color:var(--az-blue);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.tag{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase}
+.tag-green{background:var(--az-success-light);color:var(--az-success)}
+.tag-red{background:var(--az-danger-light);color:var(--az-danger)}
+.tag-blue{background:var(--az-blue-light);color:var(--az-blue)}
+.tag-yellow{background:#FFF3CD;color:#856404}
+@media(max-width:680px){.hero{flex-direction:column}.hero-divider{display:none}.tab-btn{font-size:12px;padding:7px 12px}}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="topbar-left">
+    <svg class="topbar-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="22" fill="white" opacity="0.15"/>
+      <text x="24" y="30" text-anchor="middle" fill="white" font-size="18" font-weight="800" font-family="Arial">AZ</text>
+    </svg>
+    <span class="topbar-name">Allianz HC Operations</span>
+    <div class="topbar-div"></div>
+    <span class="topbar-sub">Shift &amp; On-Call Portal</span>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-badge">May 2026</span>
+    <span id="clock-badge">--:-- --</span>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- Hero: Today's summary -->
+  <div class="hero" id="hero-section">
+    <div class="hero-date">
+      <div class="hero-day-num" id="hero-day">--</div>
+      <div class="hero-day-label" id="hero-weekday">Loading...</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-oncall">
+      <div class="hero-oncall-title">Today's On-Call — Quick Reference</div>
+      <div class="oncall-chips" id="today-oncall-chips"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-val" id="stat-teams">10</div><div class="stat-lbl">Active Teams</div></div>
+    <div class="stat"><div class="stat-val" id="stat-members">80+</div><div class="stat-lbl">Team Members</div></div>
+    <div class="stat"><div class="stat-val" id="stat-oncall">--</div><div class="stat-lbl">On-Call Today</div></div>
+    <div class="stat"><div class="stat-val" id="stat-shifts">--</div><div class="stat-lbl">Shifts Today</div></div>
+    <div class="stat"><div class="stat-val" id="stat-leaves">--</div><div class="stat-lbl">On Leave Today</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('today')">📅 Today's View</button>
+    <button class="tab-btn" onclick="switchTab('roster')">📋 Full Roster</button>
+    <button class="tab-btn" onclick="switchTab('oncall')">📞 On-Call Board</button>
+    <button class="tab-btn" onclick="switchTab('contacts')">👤 Contacts</button>
+    <button class="tab-btn" onclick="switchTab('shifts')">🕐 Shift Times</button>
+  </div>
+
+  <!-- TAB: Today's View -->
+  <div id="tab-today" class="tab-panel active">
+    <div class="team-grid" id="today-team-cards"><!-- filled by JS --></div>
+  </div>
+
+  <!-- TAB: Full Roster -->
+  <div id="tab-roster" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <h2>Monthly Roster — May 2026</h2>
+      </div>
+      <div class="card-body">
+        <div class="filter-bar">
+          <label>Team</label>
+          <select id="roster-team-filter" onchange="renderRoster()">
+            <option value="CS Middleware">CS Middleware</option>
+            <option value="VMware">VMware / HCE Virtualization</option>
+            <option value="Windows">Windows Operations</option>
+            <option value="ABS-AGL">ABS / AGL / ITMP</option>
+            <option value="Backup">Backup</option>
+            <option value="X86">X86 Server</option>
+            <option value="iSeries">iSeries / IBM i</option>
+            <option value="AIP">AIP</option>
+            <option value="NAS">NAS &amp; CPFS</option>
+            <option value="HCE Linux">HCE Linux</option>
+          </select>
+          <label>Day</label>
+          <select id="roster-day-filter" onchange="renderRoster()">
+            <option value="">All Days</option>
+          </select>
+          <label>Filter</label>
+          <div class="search-box">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+            <input type="text" id="roster-search" placeholder="Search member..." oninput="renderRoster()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="roster-table" id="roster-table">
+            <thead id="roster-thead"></thead>
+            <tbody id="roster-tbody"></tbody>
+          </table>
+        </div>
+        <div class="legend" id="roster-legend" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: On-Call Board -->
+  <div id="tab-oncall" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <h2>On-Call Schedule — May 2026</h2>
+        <select id="oncall-day-sel" onchange="renderOncallBoard()" style="border:1.5px solid var(--az-border);border-radius:5px;padding:5px 9px;font-size:13px;outline:none">
+          <option value="">All Days</option>
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table class="roster-table" id="oncall-table">
+            <thead><tr>
+              <th>Day</th><th>Date</th>
+              <th>CS Middleware</th><th>VMware</th><th>Windows</th><th>ABS/AGL</th>
+              <th>Backup (APAC)</th><th>Backup (NA)</th><th>X86</th><th>iSeries</th><th>AIP</th>
+            </tr></thead>
+            <tbody id="oncall-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Contacts -->
+  <div id="tab-contacts" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <h2>Team Contacts &amp; On-Call Numbers</h2>
+        <div class="search-box" style="min-width:200px">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+          <input type="text" id="contact-search" placeholder="Search name or number..." oninput="renderContacts()">
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="contact-grid" id="contact-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Shift Times -->
+  <div id="tab-shifts" class="tab-panel">
+    <div class="info-grid" id="shift-info-grid"></div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA — extracted from HC-Operations Shift & Oncall Roster May 2026
+// ═══════════════════════════════════════════════════════
+
+const MONTH = 5; // May = 5
+const YEAR  = 2026;
+
+// Helper: build date label
+function dayLabel(d){ return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(YEAR,MONTH-1,d).getDay()]; }
+
+// ── CS Middleware ──────────────────────────────────────
+const CS_MW = {
+  name:'CS Middleware', icon:'⚙️', color:'#0057A8',
+  members:['Sneha','Najbul','Antony','Umesh','Raj','Satish','Siva'],
+  contacts:{Sneha:{full:'Sneha Mohan',phone:'9742373799'},Najbul:{full:'Najbul Hossain',phone:'9002539477'},Siva:{full:'Yellamraju Sivasankar',phone:'8019963642'},Antony:{full:'Antony Prakash',phone:'9791133560'},Umesh:{full:'Umesh Ramnath Shende',phone:'9359539375'},Raj:{full:'Sura Rajasekhar Reddy',phone:'8897884444'},Satish:{full:'Nimmana Nagasatish',phone:'9160062113'}},
+  shifts:{
+    1:{Sneha:'BHI',Najbul:'BHI',Antony:'BHG',Umesh:'BHG',Raj:'BHG',Satish:'BHG',Siva:'BHG',oc1:'Raj',oc2:'Antony'},
+    4:{Sneha:'L',Najbul:'S3L',Antony:'S2L',Umesh:'S2',Raj:'S1',Satish:'S3',Siva:'S3',oc1:'Umesh',oc2:'Najbul'},
+    5:{Sneha:'S3',Najbul:'S3L',Antony:'S2L',Umesh:'S2',Raj:'S1',Satish:'S3',Siva:'S3',oc1:'Umesh',oc2:'Najbul'},
+    6:{Sneha:'S3',Najbul:'S3L',Antony:'S2L',Umesh:'S2',Raj:'S1',Satish:'S3',Siva:'S3',oc1:'Umesh',oc2:'Najbul'},
+    7:{Sneha:'S3',Najbul:'S3L',Antony:'S2L',Umesh:'S2',Raj:'S1',Satish:'S3',Siva:'S2',oc1:'Umesh',oc2:'Najbul'},
+    8:{Sneha:'S3',Najbul:'S3L',Antony:'S2L',Umesh:'S2',Raj:'S1',Satish:'S3',Siva:'L',oc1:'Umesh',oc2:'Najbul'},
+    11:{Sneha:'S2L',Najbul:'S1',Antony:'S3',Umesh:'S3L',Raj:'S3',Satish:'S2',Siva:'S2',oc1:'Satish',oc2:'Sneha'},
+    12:{Sneha:'S2L',Najbul:'S1',Antony:'S3',Umesh:'S3L',Raj:'S3',Satish:'S2',Siva:'S2',oc1:'Satish',oc2:'Sneha'},
+    13:{Sneha:'S2L',Najbul:'S1',Antony:'S3',Umesh:'S3L',Raj:'S3',Satish:'S2',Siva:'S2',oc1:'Satish',oc2:'Sneha'},
+    14:{Sneha:'S3L',Najbul:'S1/S2L',Antony:'BHG',Umesh:'BHG',Raj:'BHG',Satish:'BHG',Siva:'BHG',oc1:'Satish',oc2:'Sneha'},
+    15:{Sneha:'S2L',Najbul:'S1',Antony:'L',Umesh:'S3L',Raj:'S3',Satish:'S2',Siva:'S3',oc1:'Satish',oc2:'Sneha'},
+    18:{Sneha:'S3',Najbul:'S3',Antony:'L',Umesh:'S1',Raj:'S2',Satish:'S3L',Siva:'S2L',oc1:'Raj',oc2:'Siva'},
+    19:{Sneha:'S3',Najbul:'S3',Antony:'L',Umesh:'S1',Raj:'S2',Satish:'S3L',Siva:'S2L',oc1:'Raj',oc2:'Siva'},
+    20:{Sneha:'S3',Najbul:'S3',Antony:'L',Umesh:'S1',Raj:'S2',Satish:'S3L',Siva:'S2L',oc1:'Raj',oc2:'Siva'},
+    21:{Sneha:'S3',Najbul:'S3',Antony:'L',Umesh:'S1',Raj:'S2',Satish:'S3L',Siva:'S2L',oc1:'Raj',oc2:'Siva'},
+    22:{Sneha:'S3',Najbul:'S3',Antony:'S2',Umesh:'S1',Raj:'S2',Satish:'S3L',Siva:'S2L',oc1:'Siva',oc2:'Raj'},
+    25:{Sneha:'S1/S2L',Najbul:'S3L',Antony:'BHG',Umesh:'BHG',Raj:'BHG',Satish:'BHG',Siva:'BHG',oc1:'Antony',oc2:'Umesh'},
+    26:{Sneha:'S1',Najbul:'S2L',Antony:'S2',Umesh:'S3',Raj:'S3L',Satish:'S2',Siva:'S3',oc1:'Antony',oc2:'Umesh'},
+    27:{Sneha:'S1',Najbul:'S2L',Antony:'S2',Umesh:'S3',Raj:'S3L',Satish:'S2',Siva:'S3',oc1:'Antony',oc2:'Umesh'},
+    28:{Sneha:'S1',Najbul:'BHI',Antony:'S2',Umesh:'S3',Raj:'S3L',Satish:'S2L',Siva:'S3',oc1:'Antony',oc2:'Umesh'},
+    29:{Sneha:'S1',Najbul:'S2L',Antony:'S2',Umesh:'S3',Raj:'S3L',Satish:'S2',Siva:'S3',oc1:'Antony',oc2:'Umesh'},
+  },
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'6:00-15:00',cet:'2:30-11:30'},
+    {sym:'S2',label:'Second Shift',ist:'9:00-17:00',cet:'5:30-13:30'},
+    {sym:'S3',label:'Third Shift',ist:'13:30-21:30',cet:'10:00-18:00'},
+    {sym:'S2L',label:'S2 Shift Lead',ist:'9:00-15:15',cet:'5:30-11:30'},
+    {sym:'S3L',label:'S3 Shift Lead',ist:'15:15-21:30',cet:'11:30-18:00'},
+  ]
+};
+
+// ── VMware / HCE Virtualization ────────────────────────
+const VMWARE = {
+  name:'VMware / HCE Virt.', icon:'💻', color:'#7C3AED',
+  members:['LIKITHA','JYOTHISH T','SANTHOSH','SHAHABAZ','VIJOY P','LASZLO','MILAN','VISHNU'],
+  contacts:{LIKITHA:{full:'Likitha',phone:'+91826 60350'},'JYOTHISH T':{full:'Jyothish T',phone:'8147070706'},SANTHOSH:{full:'Santhosh',phone:'9880563635'},SHAHABAZ:{full:'Shahabaz',phone:'9833963370'},'VIJOY P':{full:'Vijoy',phone:'9742033777'},LASZLO:{full:'Laszlo',phone:'36301027048'},MILAN:{full:'Milan',phone:'8826622755'},VISHNU:{full:'Vishnu',phone:'9496004630'}},
+  shifts:{
+    1:{LIKITHA:'S1','JYOTHISH T':'S2',SANTHOSH:'G',SHAHABAZ:'S3','VIJOY P':'G',LASZLO:'SH2',MILAN:'G',VISHNU:'S2',oc1:'MILAN',oc2:'SHAHABAZ'},
+    2:{LIKITHA:'S1','JYOTHISH T':'S2',SANTHOSH:'G',SHAHABAZ:'S3','VIJOY P':'G',LASZLO:'SH2',MILAN:'G',VISHNU:'S2',oc1:'MILAN',oc2:'SHAHABAZ'},
+    5:{LIKITHA:'',  'JYOTHISH T':'', SANTHOSH:'', SHAHABAZ:'',  'VIJOY P':'', LASZLO:'',   MILAN:'',  VISHNU:'',  oc1:'MILAN',oc2:'SHAHABAZ'},
+    6:{LIKITHA:'G', 'JYOTHISH T':'G',SANTHOSH:'S3',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH2',MILAN:'S2',VISHNU:'S1-E',oc1:'SHAHABAZ',oc2:'LASZLO'},
+    7:{LIKITHA:'G', 'JYOTHISH T':'G',SANTHOSH:'S3',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH2',MILAN:'S2',VISHNU:'S1',oc1:'SHAHABAZ',oc2:'LASZLO'},
+    8:{LIKITHA:'G', 'JYOTHISH T':'G',SANTHOSH:'S3',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH2',MILAN:'S2',VISHNU:'S1',oc1:'SHAHABAZ',oc2:'LASZLO'},
+    9:{LIKITHA:'G', 'JYOTHISH T':'S1',SANTHOSH:'S3',SHAHABAZ:'S2','VIJOY P':'H',LASZLO:'SH2',MILAN:'H',VISHNU:'H',oc1:'SHAHABAZ',oc2:'LASZLO'},
+    12:{LIKITHA:'',  'JYOTHISH T':'', SANTHOSH:'', SHAHABAZ:'',  'VIJOY P':'', LASZLO:'',   MILAN:'',  VISHNU:'',  oc1:'SHAHABAZ',oc2:'LASZLO'},
+    13:{LIKITHA:'S2','JYOTHISH T':'S1-E',SANTHOSH:'G',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH1',MILAN:'S3',VISHNU:'G',oc1:'LASZLO',oc2:'LIKITHA'},
+    14:{LIKITHA:'S2','JYOTHISH T':'S1',SANTHOSH:'G',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH1',MILAN:'S3',VISHNU:'G',oc1:'LASZLO',oc2:'LIKITHA'},
+    15:{LIKITHA:'S2','JYOTHISH T':'H',SANTHOSH:'H',SHAHABAZ:'S1','VIJOY P':'H',LASZLO:'G',MILAN:'S3',VISHNU:'H',oc1:'LASZLO',oc2:'LIKITHA'},
+    16:{LIKITHA:'S2','JYOTHISH T':'S1',SANTHOSH:'L',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH1',MILAN:'S3',VISHNU:'L',oc1:'LASZLO',oc2:'LIKITHA'},
+    19:{LIKITHA:'',  'JYOTHISH T':'', SANTHOSH:'', SHAHABAZ:'',  'VIJOY P':'', LASZLO:'',   MILAN:'',  VISHNU:'',  oc1:'LASZLO',oc2:'LIKITHA'},
+    20:{LIKITHA:'G', 'JYOTHISH T':'S3',SANTHOSH:'S1-E',SHAHABAZ:'G','VIJOY P':'L',LASZLO:'SH2',MILAN:'S2',VISHNU:'S2',oc1:'LIKITHA',oc2:'SANTHOSH'},
+    21:{LIKITHA:'G', 'JYOTHISH T':'S3',SANTHOSH:'S1',SHAHABAZ:'G','VIJOY P':'L',LASZLO:'SH2',MILAN:'S2',VISHNU:'S2',oc1:'LIKITHA',oc2:'SANTHOSH'},
+    22:{LIKITHA:'G', 'JYOTHISH T':'S3',SANTHOSH:'S1',SHAHABAZ:'G','VIJOY P':'L',LASZLO:'SH2',MILAN:'S2',VISHNU:'S2',oc1:'LIKITHA',oc2:'SANTHOSH'},
+    23:{LIKITHA:'G', 'JYOTHISH T':'S3',SANTHOSH:'S1',SHAHABAZ:'G','VIJOY P':'L',LASZLO:'SH2',MILAN:'S2',VISHNU:'S2',oc1:'LIKITHA',oc2:'SANTHOSH'},
+    26:{LIKITHA:'',  'JYOTHISH T':'', SANTHOSH:'', SHAHABAZ:'',  'VIJOY P':'', LASZLO:'',   MILAN:'',  VISHNU:'',  oc1:'LIKITHA',oc2:'SANTHOSH'},
+    27:{LIKITHA:'S3','JYOTHISH T':'S2',SANTHOSH:'S1-E',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH2',MILAN:'G',VISHNU:'G',oc1:'SANTHOSH',oc2:'VISHNU'},
+    28:{LIKITHA:'S3','JYOTHISH T':'S2',SANTHOSH:'S1',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH2',MILAN:'G',VISHNU:'G',oc1:'SANTHOSH',oc2:'VISHNU'},
+    29:{LIKITHA:'S3','JYOTHISH T':'S2',SANTHOSH:'S1',SHAHABAZ:'S2','VIJOY P':'G',LASZLO:'SH2',MILAN:'G',VISHNU:'G',oc1:'SANTHOSH',oc2:'VISHNU'},
+  },
+  shiftDef:[
+    {sym:'S1E',label:'Early First Shift',ist:'4:30-13:30',cet:'0:00-9:00'},
+    {sym:'S1',label:'First Shift',ist:'6:30-15:30',cet:'2:00-11:00'},
+    {sym:'S2',label:'Second Shift',ist:'13:30-22:30',cet:'9:00-18:00'},
+    {sym:'S3',label:'Third Shift',ist:'21:30-06:30',cet:'17:00-02:00'},
+    {sym:'G',label:'General',ist:'9:00-18:00',cet:'4:30-13:30'},
+    {sym:'SH1',label:'Hungary Shift 1',ist:'10:30-18:30',cet:'6:00-14:00'},
+    {sym:'SH2',label:'Hungary Shift 2',ist:'14:30-22:30',cet:'10:00-18:00'},
+  ]
+};
+
+// ── Windows Operations ────────────────────────────────
+const WINDOWS = {
+  name:'Windows Operations', icon:'🖥️', color:'#0891B2',
+  members:['Ambrus Jenofi','Akshay Sharma','Aman Arora','Manoj Mohan','Navaneeth P','Niranjan D','Phaijit','Prashant Y','Sabana','Satheesh P G','Subin Selvan','Tamas Tallarom','Venkat Patil','Vikas Raj K'],
+  contacts:{'Tamas Tallarom':{full:'Tamas Tallarom',phone:'+36 30 1335840'},'Navaneeth P':{full:'Navaneeth P',phone:''},'Satheesh P G':{full:'Satheesh P G',phone:''}},
+  shifts:{
+    1:{oc1:'',oc2:''},
+    4:{oc1:'Manoj Mohan',oc2:'Vikas Raj K'},5:{oc1:'Manoj Mohan',oc2:'Vikas Raj K'},
+    6:{oc1:'',oc2:''},7:{oc1:'',oc2:''},8:{oc1:'',oc2:''},9:{oc1:'',oc2:''},10:{oc1:'',oc2:''},
+    11:{oc1:'Niranjan D',oc2:'Akshay Sharma'},12:{oc1:'Niranjan D',oc2:'Akshay Sharma'},
+    13:{oc1:'',oc2:''},14:{oc1:'',oc2:''},15:{oc1:'',oc2:''},16:{oc1:'',oc2:''},17:{oc1:'',oc2:''},
+    18:{oc1:'Sabana',oc2:'Tamas Tallarom'},19:{oc1:'Sabana',oc2:'Tamas Tallarom'},
+    20:{oc1:'',oc2:''},21:{oc1:'',oc2:''},22:{oc1:'',oc2:''},23:{oc1:'',oc2:''},24:{oc1:'',oc2:''},
+    25:{oc1:'Subin Selvan',oc2:'Aman Arora'},26:{oc1:'Subin Selvan',oc2:'Aman Arora'},
+    27:{oc1:'',oc2:''},28:{oc1:'',oc2:''},29:{oc1:'',oc2:''},30:{oc1:'',oc2:''},
+  },
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'6:30-15:30',cet:'2:00-11:00'},
+    {sym:'S2',label:'Second Shift',ist:'13:30-22:30',cet:'9:00-18:00'},
+    {sym:'S3',label:'Third Shift',ist:'21:30-06:30',cet:'17:00-02:00'},
+    {sym:'SH1',label:'Hungary Shift 1',ist:'10:30-18:30',cet:'6:00-14:00'},
+    {sym:'SH2',label:'Hungary Shift 2',ist:'14:30-22:30',cet:'10:00-18:00'},
+  ]
+};
+
+// ── ABS / AGL / ITMP ──────────────────────────────────
+const ABS_AGL = {
+  name:'ABS / AGL / ITMP', icon:'☁️', color:'#059669',
+  members:['SARAVANAN','SREENATH','SIVAKUMAR','ROJAN','SONALI','SHUBHANGI','REMYA','MUKTA','SANDIP P','OTTO','TIBORCZ','SANDIP KHOT','GOUTHAM','SAJEESH KC','KUMARAGURU V','MANISH KUMAR','SUBIN BABU','ARCHANA','SREEJESH'],
+  contacts:{ARCHANA:{full:'Archana',phone:''},SREEJESH:{full:'Sreejesh',phone:''}},
+  shifts:{
+    1:{oc1:'Rojan',oc2:'Otto',itmp:'Sreejesh'},
+    2:{oc1:'Rojan',oc2:'Otto',itmp:'Archana'},3:{oc1:'Rojan',oc2:'Otto',itmp:'Archana'},
+    4:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Archana'},5:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Archana'},
+    6:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Archana'},7:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Archana'},
+    8:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Archana'},
+    9:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Sreejesh'},10:{oc1:'Sreenath',oc2:'Shubangi',itmp:'Sreejesh'},
+    11:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Sreejesh'},12:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Sreejesh'},
+    13:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Sreejesh'},14:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Sreejesh'},
+    15:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Sreejesh'},
+    16:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Archana'},17:{oc1:'Sonali',oc2:'Tiborcz',itmp:'Archana'},
+    18:{oc1:'Sandip P',oc2:'Mukta',itmp:'Archana'},19:{oc1:'Sandip P',oc2:'Mukta',itmp:'Archana'},
+    20:{oc1:'Sandip P',oc2:'Mukta',itmp:'Archana'},21:{oc1:'Sandip P',oc2:'Mukta',itmp:'Archana'},
+    22:{oc1:'Sandip P',oc2:'Mukta',itmp:'Archana'},
+    23:{oc1:'Sandip P',oc2:'Mukta',itmp:'Sreejesh'},24:{oc1:'Sandip P',oc2:'Mukta',itmp:'Sreejesh'},
+    25:{oc1:'Saravanan',oc2:'Rojan',itmp:'Sreejesh'},26:{oc1:'Saravanan',oc2:'Rojan',itmp:'Sreejesh'},
+    27:{oc1:'Saravanan',oc2:'Rojan',itmp:'Sreejesh'},28:{oc1:'Saravanan',oc2:'Rojan',itmp:'Sreejesh'},
+    29:{oc1:'Saravanan',oc2:'Rojan',itmp:'Sreejesh'},
+    30:{oc1:'Saravanan',oc2:'Rojan',itmp:'Archana'},31:{oc1:'Saravanan',oc2:'Rojan',itmp:'Archana'},
+  },
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'9:30-18:30',cet:'6:00-15:00'},
+    {sym:'S2',label:'Second Shift',ist:'12:30-21:30',cet:'9:00-18:00'},
+    {sym:'SHG',label:'Hungary General',ist:'',cet:''},
+    {sym:'SH1',label:'Hungary Shift 1',ist:'',cet:''},
+  ]
+};
+
+// ── Backup ────────────────────────────────────────────
+const BACKUP = {
+  name:'Backup', icon:'💾', color:'#D97706',
+  members:['Vinil','Ravi','Godson','Raaj Thilak','Deepak','ReddiNaresh','Nikhilesh'],
+  contacts:{Vinil:{full:'Vinil Illeth',phone:'919972544232'},Ravi:{full:'Ravi Praseeth',phone:'66 985855121'},Godson:{full:'Godson Krishnan',phone:'917736390550'},'Raaj Thilak':{full:'Raaj Thilak',phone:'919535514086'},Deepak:{full:'Deepak Divakaran',phone:'917299981299'},ReddiNaresh:{full:'ReddiNaresh Reddy',phone:'919963207546'},Nikhilesh:{full:'Nikhilesh Lambade',phone:'919405852262'}},
+  shifts:{
+    1:{Vinil:'S1L',Ravi:'H',Godson:'S2',apoc:'Godson',naoc:'Naresh'},
+    4:{Vinil:'S2',Ravi:'H',Godson:'S1L',apoc:'Vinil',naoc:'Nikhilesh'},
+    5:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Nikhilesh'},
+    6:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Nikhilesh'},
+    7:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Nikhilesh'},
+    8:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Nikhilesh'},
+    9:{Vinil:'',Ravi:'',Godson:'',apoc:'Vinil',naoc:'Nikhilesh'},10:{Vinil:'',Ravi:'',Godson:'',apoc:'Vinil',naoc:'Nikhilesh'},
+    11:{Vinil:'S1L',Ravi:'S2',Godson:'S2',apoc:'Ravi',naoc:'Naresh'},
+    12:{Vinil:'S1L',Ravi:'S2',Godson:'S2',apoc:'Ravi',naoc:'Naresh'},
+    13:{Vinil:'S1L',Ravi:'S2',Godson:'S2',apoc:'Ravi',naoc:'Naresh'},
+    14:{Vinil:'S1L',Ravi:'S2',Godson:'S2',apoc:'Ravi',naoc:'Naresh'},
+    15:{Vinil:'S1L',Ravi:'S2',Godson:'S2',apoc:'Ravi',naoc:'Naresh'},
+    16:{Vinil:'',Ravi:'',Godson:'',apoc:'Ravi',naoc:'Naresh'},17:{Vinil:'',Ravi:'',Godson:'',apoc:'Ravi',naoc:'Naresh'},
+    18:{Vinil:'L',Ravi:'S1L',Godson:'S2',apoc:'Godson',naoc:'Raaj'},
+    19:{Vinil:'L',Ravi:'S1L',Godson:'S2',apoc:'Godson',naoc:'Raaj'},
+    20:{Vinil:'L',Ravi:'S1L',Godson:'S2',apoc:'Godson',naoc:'Raaj'},
+    21:{Vinil:'L',Ravi:'S1L',Godson:'S2',apoc:'Godson',naoc:'Raaj'},
+    22:{Vinil:'C',Ravi:'S1L',Godson:'S2',apoc:'Godson',naoc:'Raaj'},
+    23:{Vinil:'',Ravi:'',Godson:'',apoc:'Godson',naoc:'Raaj'},24:{Vinil:'',Ravi:'',Godson:'',apoc:'Godson',naoc:'Raaj'},
+    25:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Deepak'},
+    26:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Deepak'},
+    27:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Deepak'},
+    28:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Deepak'},
+    29:{Vinil:'S2',Ravi:'S2',Godson:'S1L',apoc:'Vinil',naoc:'Deepak'},
+    30:{Vinil:'',Ravi:'',Godson:'',apoc:'Vinil',naoc:'Deepak'},31:{Vinil:'',Ravi:'',Godson:'',apoc:'Vinil',naoc:'Deepak'},
+  },
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'4:30-13:30',cet:'1:00-10:00',sg:'7:00-16:00',aest:'9:00-18:00'},
+    {sym:'S2',label:'Second Shift',ist:'8:30-17:30',cet:'5:00-14:00',sg:'11:00-20:00',aest:'13:00-22:00'},
+    {sym:'S3',label:'Third Shift',ist:'12:30-21:30',cet:'9:00-18:00',sg:'15:00-00:00',aest:'17:00-02:00'},
+    {sym:'S4',label:'Fourth Shift',ist:'20:30-05:30',cet:'17:00-02:00',sg:'23:00-08:00',aest:'01:00-10:00'},
+  ]
+};
+
+// ── X86 Server ────────────────────────────────────────
+const X86 = {
+  name:'X86 Server', icon:'🖧', color:'#6D28D9',
+  members:['HARSHIT','SADIQUE','MAHABOOB','CHRISTOPHER','Surender','Sandeep'],
+  contacts:{HARSHIT:{full:'Harshit Dhoundiyal',phone:'+36 707885918',loc:'HUN/BUDA'},SADIQUE:{full:'Sadique Jamadar',phone:'+36 305769384',loc:'HUN/BUDA'},MAHABOOB:{full:'Mahaboob Basha',phone:'+36 205326894',loc:'HUN/BUDA'},CHRISTOPHER:{full:'Christopher A',phone:'+36 306980375',loc:'HUN/BUDA'},Surender:{full:'Surender',phone:'+91 9440016743',loc:'INDIA/HYD'},Sandeep:{full:'Sandeep KS',phone:'+91 9840158124',loc:'INDIA/BLR'}},
+  shifts:{
+    1:{oc:'Harshit'},2:{oc:'Harshit'},3:{oc:'Harshit'},4:{oc:'Harshit'},5:{oc:'Harshit'},
+    6:{oc:'Sadique'},7:{oc:'Sadique'},8:{oc:'Sadique'},9:{oc:'Sadique'},10:{oc:'Sadique'},
+    11:{oc:'Mahaboob'},12:{oc:'Mahaboob'},13:{oc:'Mahaboob'},14:{oc:'Mahaboob'},15:{oc:'Mahaboob'},
+    16:{oc:'Christopher'},17:{oc:'Christopher'},18:{oc:'Christopher'},19:{oc:'Christopher'},
+    20:{oc:'Christopher'},21:{oc:'Surender'},22:{oc:'Surender'},23:{oc:'Surender'},24:{oc:'Surender'},25:{oc:'Surender'},
+    26:{oc:'Sandeep'},27:{oc:'Sandeep'},28:{oc:'Sandeep'},29:{oc:'Sandeep'},30:{oc:'Sandeep'},
+  },
+  shiftDef:[{sym:'S',label:'Shift',ist:'12:30-21:30',cet:'7:30-16:30'}]
+};
+
+// ── iSeries / IBM i ────────────────────────────────────
+const ISERIES = {
+  name:'iSeries / IBM i', icon:'🖨️', color:'#BE185D',
+  members:['Rengarajan','Aarthi','Priyanka'],
+  contacts:{Rengarajan:{full:'Rengarajan Subramanian',phone:'+91 7904019098'},Aarthi:{full:'Aarthi Selvaraj',phone:'+91 9092406110'},Priyanka:{full:'Priyanka Sekhar',phone:'+91 8309955609'}},
+  shifts:{
+    1:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    2:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'L',oc1:'Aarthi',oc2:'Priyanka'},
+    3:{Rengarajan:'H',Aarthi:'H',Priyanka:'H',oc1:'Priyanka',oc2:'Aarthi'},
+    4:{oc1:'Priyanka',oc2:'Aarthi'},5:{oc1:'Priyanka',oc2:'Aarthi'},
+    6:{Rengarajan:'H',Aarthi:'H',Priyanka:'H',oc1:'Aarthi',oc2:'Priyanka'},
+    7:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    8:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    9:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    10:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    11:{oc1:'Aarthi',oc2:'Priyanka'},12:{oc1:'Aarthi',oc2:'Priyanka'},
+    13:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    14:{Rengarajan:'S3',Aarthi:'L',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    15:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    16:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    17:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    18:{oc1:'Priyanka',oc2:'Aarthi'},19:{oc1:'Priyanka',oc2:'Aarthi'},
+    20:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    21:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    22:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    23:{Rengarajan:'S3',Aarthi:'L',Priyanka:'S3',oc1:'Priyanka',oc2:'Aarthi'},
+    24:{Rengarajan:'S3',Aarthi:'S3L',Priyanka:'S3',oc1:'Aarthi',oc2:'Priyanka'},
+    25:{oc1:'Aarthi',oc2:'Priyanka'},26:{oc1:'Aarthi',oc2:'Priyanka'},
+    27:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    28:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    29:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    30:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+    31:{Rengarajan:'S3',Aarthi:'S3',Priyanka:'S3L',oc1:'Priyanka',oc2:'Aarthi'},
+  },
+  shiftDef:[{sym:'S3',label:'Third Shift',ist:'11:30-20:30',cet:'8:00-17:00'}]
+};
+
+// ── AIP ───────────────────────────────────────────────
+const AIP = {
+  name:'AIP', icon:'🔷', color:'#0369A1',
+  members:['Abhishek','David','Akshay'],
+  contacts:{Abhishek:{full:'Abhishek Ambooj',phone:'+91-9175976602'},David:{full:'David Hegedus',phone:'+36301192098'},Akshay:{full:'Akshay Karajagi',phone:'+91-7760099414'}},
+  shifts:{
+    1:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    2:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    3:{Abhishek:'S1',David:'H',Akshay:'S1',oc:'Akshay'},
+    4:{oc:'Akshay'},5:{oc:'Akshay'},
+    6:{Abhishek:'S1',David:'H',Akshay:'S1',oc:'Abhishek'},
+    7:{Abhishek:'S1',David:'H',Akshay:'S1',oc:'Abhishek'},
+    8:{Abhishek:'S1',David:'H',Akshay:'S1',oc:'Abhishek'},
+    9:{Abhishek:'S1',David:'H',Akshay:'S1',oc:'Abhishek'},
+    10:{Abhishek:'S1',David:'H',Akshay:'S1',oc:'Abhishek'},
+    11:{oc:'Abhishek'},12:{oc:'Abhishek'},
+    13:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'David'},
+    14:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'David'},
+    15:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'David'},
+    16:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'David'},
+    17:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'David'},
+    18:{oc:'David'},19:{oc:'David'},
+    20:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    21:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    22:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    23:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    24:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Akshay'},
+    25:{oc:'Akshay'},26:{oc:'Akshay'},
+    27:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Abhishek'},
+    28:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Abhishek'},
+    29:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Abhishek'},
+    30:{Abhishek:'S1',David:'S2',Akshay:'S1',oc:'Abhishek'},
+  },
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'9:00-18:00',cet:'5:30-14:30'},
+    {sym:'S2',label:'Second Shift',ist:'12:30-20:30',cet:'9:00-17:00'},
+  ]
+};
+
+// ── NAS & CPFS ─────────────────────────────────────────
+const NAS = {
+  name:'NAS & CPFS', icon:'🗄️', color:'#065F46',
+  members:['Srinivas M','Rajeev Grandhi','Raja Koduru','Vivek V','Anil Alapati','Basavaraj K','Sachin Prakash'],
+  contacts:{'Srinivas M':{full:'Srinivas M',phone:'7022824647'},'Rajeev Grandhi':{full:'Rajeev Grandhi',phone:'4915511035322'},'Raja Koduru':{full:'Raja Koduru',phone:'9490369088'},'Vivek V':{full:'Vivek Vidhyadharan',phone:'9618548767'},'Anil Alapati':{full:'Anil Alapati',phone:'7993923925'},'Basavaraj K':{full:'Basavaraj K',phone:'9901439129'},'Sachin Prakash':{full:'Sachin Prakash',phone:'8904449635'}},
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'9:30-18:30',cet:'5:00-14:00'},
+    {sym:'S2',label:'Second Shift',ist:'14:00-23:00',cet:'9:30-18:30'},
+    {sym:'OCP',label:'OnCall Primary',ist:'',cet:''},
+    {sym:'OCS',label:'OnCall Secondary',ist:'',cet:''},
+  ]
+};
+
+// ── HCE Linux ─────────────────────────────────────────
+const HCE_LINUX = {
+  name:'HCE Linux', icon:'🐧', color:'#B45309',
+  members:['SENTHIL KG','PRADEEP','VISHNU','JINESH','SENTHIL M','ATHIRA NM','SURAJ','JITHIN','SACHIN','GINU','SWAPNIL','MOZAMMIL'],
+  contacts:{},
+  shiftDef:[
+    {sym:'S1',label:'First Shift',ist:'4:30-13:30',cet:'1:00-10:00'},
+    {sym:'S2',label:'Second Shift',ist:'13:30-22:30',cet:'10:00-19:00'},
+    {sym:'S3',label:'Third Shift',ist:'21:30-6:30',cet:'18:00-3:00'},
+  ]
+};
+
+// ── Firewall On-Call contacts ──────────────────────────
+const FIREWALL_CONTACTS = [
+  {name:'Manoj Murali',phone:'9895330813',team:'Firewall'},
+  {name:'Naveen Kavinarikath',phone:'9538747539',team:'Firewall'},
+  {name:'Jesna Jayaraj K',phone:'8129033580',team:'Firewall'},
+  {name:'Sanul Aanullah',phone:'7558829449',team:'Firewall'},
+  {name:'Arun',phone:'9740074251',team:'Firewall'},
+  {name:'Detluecha Eamsaard (Nick)',phone:'66 614042416',team:'Firewall (Thailand)'},
+  {name:'Atiphan Tosuksri (Jib)',phone:'66 614135907',team:'Firewall (Thailand)'},
+];
+
+const ALL_TEAMS = [CS_MW, VMWARE, WINDOWS, ABS_AGL, BACKUP, X86, ISERIES, AIP, NAS, HCE_LINUX];
+
+// ═══════════════════════════════════════════════════════
+//  UTILITY FUNCTIONS
+// ═══════════════════════════════════════════════════════
+
+function isWeekend(d){const dow=new Date(YEAR,MONTH-1,d).getDay();return dow===0||dow===6}
+
+function shiftClass(sym){
+  if(!sym||sym===''||sym==='—') return '';
+  const s=sym.toUpperCase();
+  if(s.includes('L')&&!s.startsWith('S')) return 'leave-cell';
+  if(s==='H'||s.startsWith('BH')) return 'holiday-cell';
+  if(s.startsWith('S1')) return 'shift-cell s1';
+  if(s.startsWith('S2')) return 'shift-cell s2';
+  if(s.startsWith('S3')) return 'shift-cell s3';
+  if(s.startsWith('S4')) return 'shift-cell s4';
+  if(s.startsWith('SH')) return 'shift-cell sh';
+  if(s==='G'||s==='NA'||s==='S') return 'shift-cell sl';
+  if(s==='L'||s==='C'||s==='ML'||s==='HD') return 'leave-cell';
+  return 'shift-cell s1';
+}
+
+function renderShiftCell(sym){
+  if(!sym||sym==='') return '<span class="weekend-off">OFF</span>';
+  const cl=shiftClass(sym);
+  if(cl) return `<span class="${cl}">${sym}</span>`;
+  return `<span>${sym}</span>`;
+}
+
+function todayDate(){return new Date().getDate()}
+function isToday(d){
+  const now=new Date();
+  return now.getFullYear()===YEAR && now.getMonth()===(MONTH-1) && now.getDate()===d;
+}
+
+function avatarColor(name,index){
+  const colors=['#2563EB','#7C3AED','#DB2777','#DC2626','#D97706','#059669','#0891B2','#4F46E5','#BE185D','#B45309','#047857','#0E7490','#6D28D9','#9D174D','#92400E'];
+  return colors[index%colors.length];
+}
+
+// ═══════════════════════════════════════════════════════
+//  CLOCK & HERO
+// ═══════════════════════════════════════════════════════
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock-badge').textContent=`${h}:${m}:${s} CET (local)`;
+}
+setInterval(updateClock,1000);updateClock();
+
+function initHero(){
+  const now=new Date();
+  const d=now.getDate();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('hero-day').textContent=d;
+  document.getElementById('hero-weekday').textContent=`${days[now.getDay()]} · ${months[now.getMonth()]} ${d}, ${now.getFullYear()}`;
+
+  // Build today's on-call chips
+  const chips=document.getElementById('today-oncall-chips');
+  chips.innerHTML='';
+  const day=d;
+
+  const teams=[
+    {t:CS_MW,key:(s)=>s?`${s.oc1||'—'}`:null,label:'MW Primary'},
+    {t:VMWARE,key:(s)=>s?`${s.oc1||'—'}`:null,label:'VMware'},
+    {t:BACKUP,key:(s)=>s?`${s.apoc||'—'}`:null,label:'Backup APAC'},
+    {t:X86,key:(s)=>s?`${s.oc||'—'}`:null,label:'X86'},
+    {t:ISERIES,key:(s)=>s?`${s.oc1||'—'}`:null,label:'iSeries'},
+    {t:AIP,key:(s)=>s?`${s.oc||'—'}`:null,label:'AIP'},
+  ];
+
+  let oncallCount=0;
+  teams.forEach(({t,key,label})=>{
+    const s=t.shifts?.[day];
+    const name=key(s);
+    if(name&&name!=='—'){
+      oncallCount++;
+      chips.innerHTML+=`<div class="oncall-chip primary-chip"><span class="chip-team">${label}</span>${name}</div>`;
+    }
+  });
+
+  // Stats
+  document.getElementById('stat-oncall').textContent=oncallCount;
+
+  // Count shifts and leaves today
+  let shiftCount=0,leaveCount=0;
+  ALL_TEAMS.forEach(t=>{
+    if(!t.shifts?.[day]) return;
+    const s=t.shifts[day];
+    t.members?.forEach(m=>{
+      const v=s[m]||s[m.split(' ')[0]]||'';
+      if(v==='L'||v==='ML'||v==='C') leaveCount++;
+      else if(v&&v!==''&&!isWeekend(day)) shiftCount++;
+    });
+  });
+  document.getElementById('stat-shifts').textContent=shiftCount||'—';
+  document.getElementById('stat-leaves').textContent=leaveCount||'—';
+}
+
+// ═══════════════════════════════════════════════════════
+//  TODAY'S CARDS
+// ═══════════════════════════════════════════════════════
+function renderTodayCards(){
+  const day=new Date().getDate();
+  const container=document.getElementById('today-team-cards');
+  container.innerHTML='';
+
+  ALL_TEAMS.forEach(team=>{
+    const s=team.shifts?.[day]||{};
+    const oc1=s.oc1||s.oc||s.apoc||'';
+    const oc2=s.oc2||s.naoc||s.itmp||'';
+    const isWE=isWeekend(day);
+
+    const card=document.createElement('div');
+    card.className='team-card';
+    card.innerHTML=`
+      <div class="team-card-head" style="background:${team.color}11;border-bottom:1px solid ${team.color}33">
+        <div class="team-icon" style="background:${team.color}">${team.icon}</div>
+        <div>
+          <div class="team-name" style="color:${team.color}">${team.name}</div>
+          <div class="team-sub">${team.members?.length||0} members</div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        ${oc1?`<div class="team-oncall-row"><span class="team-oncall-label">On-Call P1</span><span class="team-oncall-name">${oc1}</span> <span class="badge badge-primary">PRIMARY</span></div>`:'<div class="team-oncall-row"><span class="team-oncall-label">On-Call P1</span><span style="color:var(--az-muted);font-size:12px">Not set</span></div>'}
+        ${oc2?`<div class="team-oncall-row"><span class="team-oncall-label">On-Call P2</span><span class="team-oncall-name">${oc2}</span> <span class="badge badge-secondary">SECONDARY</span></div>`:''}
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--az-border-light)">
+          ${isWE?'<span class="tag tag-yellow">Weekend</span>':'<span class="tag tag-green">Working Day</span>'}
+          <span class="tag tag-blue" style="margin-left:6px">${team.members?.length||0} members</span>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  ROSTER TABLE
+// ═══════════════════════════════════════════════════════
+const rosterData = {
+  'CS Middleware':{team:CS_MW,cols:['Sneha','Najbul','Antony','Umesh','Raj','Satish','Siva'],oc:d=>{const s=CS_MW.shifts[d]||{};return [s.oc1||'',s.oc2||'']}},
+  'VMware':{team:VMWARE,cols:['LIKITHA','JYOTHISH T','SANTHOSH','SHAHABAZ','VIJOY P','LASZLO','MILAN','VISHNU'],oc:d=>{const s=VMWARE.shifts[d]||{};return [s.oc1||'',s.oc2||'']}},
+  'Windows':{team:WINDOWS,cols:['Ambrus Jenofi','Akshay Sharma','Aman Arora','Manoj Mohan','Navaneeth P','Niranjan D','Phaijit','Prashant Y','Sabana','Satheesh P G','Subin Selvan','Tamas Tallarom','Venkat Patil','Vikas Raj K'],oc:d=>{const s=WINDOWS.shifts[d]||{};return [s.oc1||'',s.oc2||'']}},
+  'ABS-AGL':{team:ABS_AGL,cols:['SARAVANAN','SREENATH','SIVAKUMAR','ROJAN','SONALI','SHUBHANGI','REMYA','MUKTA','SANDIP P','OTTO','TIBORCZ','SANDIP KHOT','GOUTHAM','SAJEESH KC','ARCHANA','SREEJESH'],oc:d=>{const s=ABS_AGL.shifts[d]||{};return [s.oc1||'',s.oc2||'']}},
+  'Backup':{team:BACKUP,cols:['Vinil','Ravi','Godson','Raaj Thilak','Deepak','ReddiNaresh','Nikhilesh'],oc:d=>{const s=BACKUP.shifts[d]||{};return [s.apoc||'',s.naoc||'']}},
+  'X86':{team:X86,cols:['HARSHIT','SADIQUE','MAHABOOB','CHRISTOPHER','Surender','Sandeep'],oc:d=>{const s=X86.shifts[d]||{};return [s.oc||'']}},
+  'iSeries':{team:ISERIES,cols:['Rengarajan','Aarthi','Priyanka'],oc:d=>{const s=ISERIES.shifts[d]||{};return [s.oc1||'',s.oc2||'']}},
+  'AIP':{team:AIP,cols:['Abhishek','David','Akshay'],oc:d=>{const s=AIP.shifts[d]||{};return [s.oc||'']}},
+  'NAS':{team:NAS,cols:['Srinivas M','Rajeev Grandhi','Raja Koduru','Vivek V','Anil Alapati','Basavaraj K','Sachin Prakash'],oc:d=>[]},
+  'HCE Linux':{team:HCE_LINUX,cols:['SENTHIL KG','PRADEEP','VISHNU','JINESH','SENTHIL M','ATHIRA NM','SURAJ','JITHIN','SACHIN','GINU','SWAPNIL','MOZAMMIL'],oc:d=>[]}
+};
+
+// Build day options
+function initDaySelects(){
+  const days=[];
+  for(let d=1;d<=31;d++){
+    const dow=new Date(YEAR,MONTH-1,d).getDay();
+    const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    days.push({d,label:`${labels[dow]} ${d}`});
+  }
+  ['roster-day-filter','oncall-day-sel'].forEach(id=>{
+    const sel=document.getElementById(id);
+    days.forEach(({d,label})=>{
+      const opt=document.createElement('option');
+      opt.value=d;opt.textContent=label;
+      if(isToday(d)) opt.selected=true;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function renderRoster(){
+  const teamKey=document.getElementById('roster-team-filter').value;
+  const dayFilter=document.getElementById('roster-day-filter').value;
+  const search=(document.getElementById('roster-search').value||'').toLowerCase();
+  const rd=rosterData[teamKey];
+  if(!rd) return;
+
+  const cols=rd.cols.filter(c=>!search||c.toLowerCase().includes(search));
+  const thead=document.getElementById('roster-thead');
+  const tbody=document.getElementById('roster-tbody');
+
+  thead.innerHTML=`<tr><th>Day</th><th>Date</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>On-Call P1</th><th>On-Call P2</th></tr>`;
+
+  const days=[];
+  for(let d=1;d<=31;d++){
+    if(dayFilter&&parseInt(dayFilter)!==d) continue;
+    days.push(d);
+  }
+
+  tbody.innerHTML=days.map(d=>{
+    const dow=new Date(YEAR,MONTH-1,d).getDay();
+    const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const s=rd.team.shifts?.[d]||{};
+    const we=isWeekend(d);
+    const todayCls=isToday(d)?'today-row':'';
+    const weCls=we?'weekend':'';
+    const oc=rd.oc(d);
+
+    const cells=cols.map(c=>{
+      const val=s[c]||s[c.split(' ')[0]]||'';
+      if(we&&!val) return '<td><span class="weekend-off">—</span></td>';
+      return `<td>${val?renderShiftCell(val):'<span style="color:#ddd">—</span>'}</td>`;
+    }).join('');
+
+    return `<tr class="${todayCls} ${weCls}">
+      <td>${dayNames[dow]}</td>
+      <td><strong>${d}</strong>${isToday(d)?'<span class="tag tag-yellow" style="margin-left:5px;font-size:9px">TODAY</span>':''}</td>
+      ${cells}
+      <td>${oc[0]?`<span class="on-call-cell">${oc[0]}</span>`:'<span style="color:#ddd">—</span>'}</td>
+      <td>${oc[1]?`<span class="badge badge-secondary">${oc[1]}</span>`:'<span style="color:#ddd">—</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  // Legend
+  const leg=document.getElementById('roster-legend');
+  const defs=rd.team.shiftDef||[];
+  leg.innerHTML='<strong style="font-size:11px;color:var(--az-muted);text-transform:uppercase;letter-spacing:.05em">Shift Key: </strong>'+
+    defs.map(d=>`<span class="legend-item"><span class="${shiftClass(d.sym)}" style="padding:2px 6px;border-radius:3px;font-size:10px;font-weight:700">${d.sym}</span> <span style="font-size:11px">${d.label}${d.ist?' · '+d.ist+' IST':''}</span></span>`).join('')+
+    `<span class="legend-item"><span class="leave-cell">L</span> Leave</span>`+
+    `<span class="legend-item"><span class="holiday-cell">H</span> Holiday</span>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ON-CALL BOARD
+// ═══════════════════════════════════════════════════════
+function renderOncallBoard(){
+  const dayFilter=document.getElementById('oncall-day-sel').value;
+  const tbody=document.getElementById('oncall-tbody');
+  const days=[];
+  for(let d=1;d<=31;d++){
+    if(dayFilter&&parseInt(dayFilter)!==d) continue;
+    days.push(d);
+  }
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  tbody.innerHTML=days.map(d=>{
+    const dow=new Date(YEAR,MONTH-1,d).getDay();
+    const we=isWeekend(d);
+    const todayCls=isToday(d)?'today-row':'';
+    const weCls=we?'weekend':'';
+
+    const mw=CS_MW.shifts[d]||{};
+    const vm=VMWARE.shifts[d]||{};
+    const win=WINDOWS.shifts[d]||{};
+    const abs=ABS_AGL.shifts[d]||{};
+    const bk=BACKUP.shifts[d]||{};
+    const x8=X86.shifts[d]||{};
+    const iser=ISERIES.shifts[d]||{};
+    const aip=AIP.shifts[d]||{};
+
+    const oc=(n,p)=>n?`<span class="on-call-cell">${n}</span>${p?`<br><span class="badge badge-secondary" style="margin-top:3px">${p}</span>`:''}`:'<span style="color:#ddd">—</span>';
+
+    return `<tr class="${todayCls} ${weCls}">
+      <td>${dayNames[dow]}</td>
+      <td><strong>${d}</strong>${isToday(d)?'<span class="tag tag-yellow" style="margin-left:4px;font-size:9px">TODAY</span>':''}</td>
+      <td>${oc(mw.oc1,mw.oc2)}</td>
+      <td>${oc(vm.oc1,vm.oc2)}</td>
+      <td>${oc(win.oc1,win.oc2)}</td>
+      <td>${oc(abs.oc1,abs.oc2)}</td>
+      <td>${oc(bk.apoc,'')}</td>
+      <td>${oc(bk.naoc,'')}</td>
+      <td>${x8.oc?`<span class="on-call-cell">${x8.oc}</span>`:'<span style="color:#ddd">—</span>'}</td>
+      <td>${oc(iser.oc1,iser.oc2)}</td>
+      <td>${aip.oc?`<span class="on-call-cell">${aip.oc}</span>`:'<span style="color:#ddd">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  CONTACTS
+// ═══════════════════════════════════════════════════════
+function renderContacts(){
+  const search=(document.getElementById('contact-search').value||'').toLowerCase();
+  const grid=document.getElementById('contact-grid');
+
+  const allContacts=[];
+  ALL_TEAMS.forEach((t,ti)=>{
+    if(t.contacts){
+      Object.entries(t.contacts).forEach(([key,c],ci)=>{
+        allContacts.push({name:c.full||key,phone:c.phone||'',team:t.name,color:t.color,idx:ti*20+ci});
+      });
+    }
+  });
+  FIREWALL_CONTACTS.forEach((c,i)=>{
+    allContacts.push({name:c.name,phone:c.phone,team:c.team,color:'#6B7380',idx:200+i});
+  });
+
+  const filtered=search?allContacts.filter(c=>c.name.toLowerCase().includes(search)||c.phone.includes(search)||c.team.toLowerCase().includes(search)):allContacts;
+
+  grid.innerHTML=filtered.map((c,i)=>{
+    const initials=c.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div class="contact-card">
+      <div class="contact-avatar" style="background:${c.color}">${initials}</div>
+      <div class="contact-info">
+        <div class="contact-name">${c.name}</div>
+        <div class="contact-team">${c.team}</div>
+        ${c.phone?`<div class="contact-phone"><svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>${c.phone}</div>`:''}
+      </div>
+    </div>`;
+  }).join('')||'<div style="color:var(--az-muted);padding:20px">No contacts found.</div>';
+}
+
+// ═══════════════════════════════════════════════════════
+//  SHIFT TIMES
+// ═══════════════════════════════════════════════════════
+function renderShiftInfo(){
+  const grid=document.getElementById('shift-info-grid');
+  grid.innerHTML=ALL_TEAMS.filter(t=>t.shiftDef?.length).map(t=>`
+    <div class="info-card">
+      <h3>${t.icon} ${t.name}</h3>
+      ${t.shiftDef.map(d=>`
+        <div class="info-row">
+          <span class="info-label"><span class="${shiftClass(d.sym)}" style="padding:1px 5px;border-radius:3px;font-size:10px;font-weight:700;margin-right:5px">${d.sym}</span>${d.label}</span>
+          <span class="info-val">${d.ist?d.ist+' IST':d.cet?d.cet+' CET':'—'}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+function switchTab(id){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='roster') renderRoster();
+  if(id==='oncall') renderOncallBoard();
+  if(id==='contacts') renderContacts();
+  if(id==='shifts') renderShiftInfo();
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  initHero();
+  renderTodayCards();
+  initDaySelects();
+  // Pre-select today in roster
+  const d=new Date().getDate();
+  if(d>=1&&d<=31){
+    const df=document.getElementById('roster-day-filter');
+    df.value=d;
+  }
+});
+</script>
+</body>
+</html>
